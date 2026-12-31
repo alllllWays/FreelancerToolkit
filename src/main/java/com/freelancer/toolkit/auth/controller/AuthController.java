@@ -1,9 +1,6 @@
 package com.freelancer.toolkit.auth.controller;
 
-import com.freelancer.toolkit.auth.dto.LoginRequest;
-import com.freelancer.toolkit.auth.dto.LoginResponse;
-import com.freelancer.toolkit.auth.dto.RegisterRequest;
-import com.freelancer.toolkit.auth.dto.RegisterResponse;
+import com.freelancer.toolkit.auth.dto.*;
 import com.freelancer.toolkit.auth.service.AuthService;
 import com.freelancer.toolkit.common.response.ApiResponse;
 import jakarta.validation.Valid;
@@ -33,5 +30,19 @@ public class AuthController {
             @Valid @RequestBody LoginRequest request) {
         LoginResponse response = authService.login(request);
         return ResponseEntity.ok(ApiResponse.success(200, "Login successful", response));
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<ApiResponse<RefreshResponse>> refresh(
+            @Valid @RequestBody RefreshRequest request) {
+        RefreshResponse response = authService.refresh(request);
+        return ResponseEntity.ok(ApiResponse.success(200, "Token refreshed", response));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<ApiResponse<Void>> logout(
+            @Valid @RequestBody LogoutRequest request) {
+        authService.logout(request);
+        return ResponseEntity.ok(ApiResponse.success(200, "Logged out successfully", null));
     }
 }

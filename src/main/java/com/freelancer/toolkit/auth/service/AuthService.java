@@ -1,9 +1,6 @@
 package com.freelancer.toolkit.auth.service;
 
-import com.freelancer.toolkit.auth.dto.LoginRequest;
-import com.freelancer.toolkit.auth.dto.LoginResponse;
-import com.freelancer.toolkit.auth.dto.RegisterRequest;
-import com.freelancer.toolkit.auth.dto.RegisterResponse;
+import com.freelancer.toolkit.auth.dto.*;
 import com.freelancer.toolkit.auth.entity.RefreshToken;
 import com.freelancer.toolkit.auth.entity.User;
 import com.freelancer.toolkit.auth.exception.DuplicateEmailException;
@@ -53,7 +50,6 @@ public class AuthService {
     public LoginResponse login(LoginRequest request) {
         String email = request.getEmail();
 
-        // Check if account is locked due to too many failed attempts
         if (loginAttemptService.isLocked(email)) {
             throw new BusinessException(423, "Account is locked due to too many failed login attempts. Please try again later.");
         }
@@ -65,13 +61,10 @@ public class AuthService {
             throw new BusinessException(401, "Invalid email or password");
         }
 
-        // Successful login - reset attempt counter
         loginAttemptService.resetAttempts(email);
 
-        // Generate Access Token
         String accessToken = jwtService.generateAccessToken(user);
 
-        // Generate Refresh Token (UUID) and store in database
         String refreshTokenValue = UUID.randomUUID().toString();
         RefreshToken refreshToken = RefreshToken.builder()
                 .userId(user.getId())
@@ -92,5 +85,66 @@ public class AuthService {
                         .name(user.getName())
                         .build())
                 .build();
+    }
+
+    @Transactional
+    public RefreshResponse refresh(RefreshRequest request) {
+        RefreshToken oldToken = refreshTokenRepository.findByToken(request.getRefreshToken())
+                .orElse(null);
+
+        // Token not found → 401
+        if (oldToken == null) {
+            throw new BusinessException(401, "Invalid refresh token");
+        }
+
+        // Token revoked → 401
+        if (Boolean.TRUE.equals(oldToken.getRevoked())) {
+            throw new BusinessException(401, "Refresh token has been revoked");
+        }
+
+        // Token expired → 401
+        if (oldToken.getExpiresAt().isBefore(OffsetDateTime.now())) {
+            throw new BusinessException(401, "Refresh token has expired");
+        }
+
+        // Revoke old token (rotation)
+        oldToken.setRevoked(true);
+        refreshTokenRepository.save(oldToken);
+
+        // Look up the user
+        User user = userRepository.findById(oldToken.getUserId())
+                .orElseThrow(() -> new BusinessException(401, "User not found"));
+
+        // Generate new access token
+        String newAccessToken = jwtService.generateAccessToken(user);
+
+        // Generate new refresh token (rotation)
+        String newRefreshTokenValue = UUID.randomUUID().toString();
+        RefreshToken newRefreshToken = RefreshToken.builder()
+                .userId(user.getId())
+                .token(newRefreshTokenValue)
+                .expiresAt(OffsetDateTime.now().plusDays(7))
+                .build();
+        refreshTokenRepository.save(newRefreshToken);
+
+        int expiresIn = (int) (jwtService.getAccessTokenExpirationMillis() / 1000);
+
+        return RefreshResponse.builder()
+                .accessToken(newAccessToken)
+                .refreshToken(newRefreshTokenValue)
+                .expiresIn(expiresIn)
+                .build();
+    }
+
+    @Transactional
+    public void logout(LogoutRequest request) {
+        RefreshToken token = refreshTokenRepository.findByToken(request.getRefreshToken())
+                .orElse(null);
+
+        // Idempotent: if token doesn't exist or already revoked, still return 200
+        if (token != null && !Boolean.TRUE.equals(token.getRevoked())) {
+            token.setRevoked(true);
+            refreshTokenRepository.save(token);
+        }
     }
 }
