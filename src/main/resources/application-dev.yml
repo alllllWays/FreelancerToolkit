@@ -1,0 +1,12 @@
+spring:
+  threads:
+    virtual:
+      enabled: true
+
+  jpa:
+    show-sql: true
+
+logging:
+  level:
+    com.freelancer.toolkit: DEBUG
+    org.hibernate.SQL: DEBUG
