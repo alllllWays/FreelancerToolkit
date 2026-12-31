@@ -1,5 +1,7 @@
 package com.freelancer.toolkit.auth.controller;
 
+import com.freelancer.toolkit.auth.dto.LoginRequest;
+import com.freelancer.toolkit.auth.dto.LoginResponse;
 import com.freelancer.toolkit.auth.dto.RegisterRequest;
 import com.freelancer.toolkit.auth.dto.RegisterResponse;
 import com.freelancer.toolkit.auth.service.AuthService;
@@ -24,5 +26,12 @@ public class AuthController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(ApiResponse.success(201, "Registration successful", response));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<ApiResponse<LoginResponse>> login(
+            @Valid @RequestBody LoginRequest request) {
+        LoginResponse response = authService.login(request);
+        return ResponseEntity.ok(ApiResponse.success(200, "Login successful", response));
     }
 }
