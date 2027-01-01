@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/stores/auth'
+import GlobalTimer from '@/components/GlobalTimer.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -39,11 +40,14 @@ async function onLogout(): Promise<void> {
     <el-container>
       <el-header class="header">
         <span class="page-title">{{ pageTitle }}</span>
-        <div class="user-area">
-          <span class="user-name">{{ authStore.userName }}</span>
-          <el-button text type="primary" :loading="loggingOut" @click="onLogout">
-            退出登录
-          </el-button>
+        <div class="header-right">
+          <GlobalTimer />
+          <div class="user-area">
+            <span class="user-name">{{ authStore.userName }}</span>
+            <el-button text type="primary" :loading="loggingOut" @click="onLogout">
+              退出登录
+            </el-button>
+          </div>
         </div>
       </el-header>
 
@@ -90,6 +94,12 @@ async function onLogout(): Promise<void> {
   font-size: 16px;
   font-weight: 600;
   color: #303133;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
 }
 
 .user-area {

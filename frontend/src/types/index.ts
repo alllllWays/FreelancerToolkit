@@ -139,6 +139,49 @@ export interface ProjectStatusUpdateRequest {
 }
 
 /**
+ * 时间记录实体（后端 TimeEntryResponse）。
+ * end_time / duration_minutes 为 null 表示该记录仍在计时中；
+ * project_name 由服务端批量回填，可能为 null（极端情况下项目已不存在）。
+ */
+export interface TimeEntryInfo {
+  id: string
+  project_id: string
+  project_name: string | null
+  start_time: string
+  end_time: string | null
+  duration_minutes: number | null
+  description: string | null
+  created_at: string
+}
+
+/** 开始计时载荷。start_time 由服务端生成，不信任客户端时钟。 */
+export interface StartTimerRequest {
+  project_id: string
+  description: string
+}
+
+/**
+ * 手动补录载荷。start_time / end_time 为 ISO-8601 带时区偏移字符串。
+ * 后端约束：end 必须晚于 start、时长不超过 24 小时、start 不得晚于当前时间（含 5 分钟容差）。
+ */
+export interface ManualTimeEntryRequest {
+  project_id: string
+  start_time: string
+  end_time: string
+  description: string
+}
+
+/**
+ * 编辑时间记录载荷（仅已完成记录可编辑，进行中记录后端返回 409）。
+ * 后端仅对非 null 字段赋值，description 传空串表示清空。
+ */
+export interface TimeEntryUpdateRequest {
+  start_time: string
+  end_time: string
+  description: string
+}
+
+/**
  * 归一化后的 API 错误。
  * fieldErrors 便于表单逐字段展示后端返回的 400 校验错误。
  */
