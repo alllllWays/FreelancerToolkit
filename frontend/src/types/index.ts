@@ -86,6 +86,59 @@ export interface ClientCreateRequest {
 export type ClientUpdateRequest = ClientCreateRequest
 
 /**
+ * 项目状态枚举，取值必须与后端 ProjectStatus 完全一致。
+ * COMPLETED / CANCELLED 为终态，不可再流转。
+ */
+export type ProjectStatus = 'ACTIVE' | 'PAUSED' | 'COMPLETED' | 'CANCELLED'
+
+/**
+ * 项目实体（后端 ProjectResponse）。
+ * 注意 total_minutes 仅在详情接口 GET /v1/projects/{id} 中填充，
+ * 列表接口返回 null（后端为分页性能不做逐行聚合）。
+ */
+export interface ProjectInfo {
+  id: string
+  name: string
+  client_id: string | null
+  client_name: string | null
+  description: string | null
+  status: ProjectStatus
+  budget: number | null
+  /** YYYY-MM-DD */
+  deadline: string | null
+  total_minutes: number | null
+  created_at: string
+  updated_at: string
+}
+
+/** 项目创建载荷。status 缺省时后端按 ACTIVE 处理。 */
+export interface ProjectCreateRequest {
+  name: string
+  client_id: string | null
+  description: string
+  status?: ProjectStatus
+  budget: number | null
+  /** YYYY-MM-DD */
+  deadline: string | null
+}
+
+/**
+ * 项目基本信息更新载荷（不含状态，状态走单独的流转接口）。
+ * 后端仅对非 null 字段赋值，因此 budget/deadline 传 null 表示"不修改"而非"清空"。
+ */
+export interface ProjectUpdateRequest {
+  name: string
+  client_id: string | null
+  description: string
+  budget: number | null
+  deadline: string | null
+}
+
+export interface ProjectStatusUpdateRequest {
+  status: ProjectStatus
+}
+
+/**
  * 归一化后的 API 错误。
  * fieldErrors 便于表单逐字段展示后端返回的 400 校验错误。
  */
