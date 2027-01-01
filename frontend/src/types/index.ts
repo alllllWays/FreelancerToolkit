@@ -58,6 +58,33 @@ export interface LoginRequest {
   password: string
 }
 
+/** 客户实体（后端 ClientResponse，字段为 snake_case）。可选字段后端可能返回 null。 */
+export interface ClientInfo {
+  id: string
+  name: string
+  email: string | null
+  phone: string | null
+  address: string | null
+  notes: string | null
+  created_at: string
+  updated_at: string
+}
+
+/**
+ * 客户创建/更新载荷。
+ * 表单一次性提交全部字段：可选字段留空提交空串而非 null，
+ * 这样编辑时才能真正清空（后端 update 仅对非 null 字段赋值）。
+ */
+export interface ClientCreateRequest {
+  name: string
+  email: string
+  phone: string
+  address: string
+  notes: string
+}
+
+export type ClientUpdateRequest = ClientCreateRequest
+
 /**
  * 归一化后的 API 错误。
  * fieldErrors 便于表单逐字段展示后端返回的 400 校验错误。
