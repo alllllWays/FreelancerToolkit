@@ -181,6 +181,37 @@ export interface TimeEntryUpdateRequest {
   description: string
 }
 
+/** 工时报表周期，取值必须与后端 ReportService 一致。 */
+export type WorkHoursPeriod = 'week' | 'month'
+
+/** 每日工时明细（后端 DailyStat，date 为 YYYY-MM-DD）。 */
+export interface DailyStat {
+  date: string
+  minutes: number
+  hours: number
+}
+
+/** 工时报表（后端 WorkHoursReportResponse）。 */
+export interface WorkHoursReport {
+  total_minutes: number
+  total_hours: number
+  daily_stats: DailyStat[]
+}
+
+/** 项目工时分布单项（后端 ProjectDistributionItem）。 */
+export interface ProjectDistributionItem {
+  project_id: string
+  project_name: string
+  minutes: number
+  percentage: number
+}
+
+/** 项目工时分布（后端 ProjectDistributionResponse）。 */
+export interface ProjectDistributionReport {
+  total_minutes: number
+  distribution: ProjectDistributionItem[]
+}
+
 /**
  * 归一化后的 API 错误。
  * fieldErrors 便于表单逐字段展示后端返回的 400 校验错误。
