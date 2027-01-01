@@ -16,4 +16,6 @@ public interface ClientRepository extends JpaRepository<Client, UUID> {
             UUID userId, String name, Pageable pageable);
 
     Optional<Client> findByIdAndUserIdAndIsDeletedFalse(UUID id, UUID userId);
+
+    boolean existsByIdAndUserId(UUID id, UUID userId);
 }
