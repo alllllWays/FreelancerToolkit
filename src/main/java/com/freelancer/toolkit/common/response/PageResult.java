@@ -1,5 +1,6 @@
 package com.freelancer.toolkit.common.response;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,6 +18,7 @@ public class PageResult<T> {
     private long total;
     private int page;
     private int size;
+    @JsonProperty("total_pages")
     private int totalPages;
 
     public static <T> PageResult<T> of(List<T> items, long total, int page, int size) {
